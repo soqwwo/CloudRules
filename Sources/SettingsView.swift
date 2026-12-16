@@ -53,11 +53,13 @@ struct SettingsView: View {
                         store.resetURLs(for: .lixian)
                         syncFromStore()
                     }
-                    Button("保存并关闭") {
+                    Button {
                         save()
                         dismiss()
+                    } label: {
+                        Text("保存并关闭")
+                            .font(.system(size: 16, weight: .semibold))
                     }
-                    .fontWeight(.semibold)
                 }
 
                 Section {

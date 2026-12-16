@@ -221,7 +221,7 @@ final class RuleStore: ObservableObject {
                 do {
                     let (data, text) = try await self.download(source)
                     self.save(kind: kind, data: data, text: text)
-                    var item = self.item(kind: kind)
+                    var item = self.item(kind)
                     item.status = .success
                     item.sourceURL = source
                     item.usedBackup = index > 0
