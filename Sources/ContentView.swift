@@ -189,6 +189,12 @@ struct RuleCard: View {
                 infoBlock(title: "更新", value: RuleStore.timeText(item.fetchedAt))
             }
 
+            if item.status.isSuccess, let host = URL(string: item.sourceURL)?.host {
+                Text(item.usedBackup ? "规则来源：\(host)（备用地址）" : "规则来源：\(host)")
+                    .font(.system(size: 10))
+                    .foregroundColor(.white.opacity(0.4))
+            }
+
             if case .failure(let msg) = item.status {
                 Text("获取失败：\(msg)")
                     .font(.system(size: 12))

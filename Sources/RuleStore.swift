@@ -94,6 +94,7 @@ enum FetchError: LocalizedError {
     case badURL
     case http(Int)
     case empty
+    case notRules
 
     var errorDescription: String? {
         switch self {
@@ -103,6 +104,8 @@ enum FetchError: LocalizedError {
             return "服务器返回 \(code)"
         case .empty:
             return "返回内容为空"
+        case .notRules:
+            return "返回的不是规则内容"
         }
     }
 }
@@ -261,7 +264,7 @@ final class RuleStore: ObservableObject {
             throw FetchError.badURL
         }
 
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
 
@@ -271,8 +274,14 @@ final class RuleStore: ObservableObject {
         }
         guard !data.isEmpty else { throw FetchError.empty }
         let text = Self.decode(data)
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            throw FetchError.empty
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { throw FetchError.empty }
+
+        // 防止域名失效后返回的跳转页 / 错误页被当成规则保存
+        let lower = trimmedText.lowercased()
+        if lower.hasPrefix("<!doctype") || lower.hasPrefix("<html") ||
+            lower.contains("<head") || lower.contains("<body") {
+            throw FetchError.notRules
         }
         return (data, text)
     }
