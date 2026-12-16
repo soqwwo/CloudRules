@@ -17,6 +17,8 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+        excludes:
+          - "Info.plist"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.cloudrules.app
